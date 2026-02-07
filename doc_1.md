@@ -1,34 +1,96 @@
-# Documentation: Question 1 - Balanced Parentheses Check
+# Question 1: Balanced Parentheses Check
 
-## Data Structure Definition
-The program uses a **Stack** data structure implemented using an array within a `struct`.
+## Explanation
+For this program, I used a stack data structure to check if the parentheses in an expression are balanced or not. 
+The logic is simple:
+1. When I see an opening bracket `(`, `{`, `[`, I push it onto the stack.
+2. When I see a closing bracket `)`, `}`, `]`, I checking if the stack is empty. If not, I pop the top element and see if it matches the closing bracket.
+3. If the stack is empty at the end, the expression is balanced.
+
+## Source Code
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+#define MAX 100
+
 typedef struct {
     char items[MAX];
     int top;
 } Stack;
+
+void initStack(Stack *s) {
+    s->top = -1;
+}
+
+bool isEmpty(Stack *s) {
+    return s->top == -1;
+}
+
+bool isFull(Stack *s) {
+    return s->top == MAX - 1;
+}
+
+void push(Stack *s, char c) {
+    if (isFull(s)) {
+        return;
+    }
+    s->items[++(s->top)] = c;
+}
+
+char pop(Stack *s) {
+    if (isEmpty(s)) {
+        return '\0';
+    }
+    return s->items[(s->top)--];
+}
+
+bool isMatchingPair(char char1, char char2) {
+    if (char1 == '(' && char2 == ')') return true;
+    if (char1 == '{' && char2 == '}') return true;
+    if (char1 == '[' && char2 == ']') return true;
+    return false;
+}
+
+bool isBalanced(char *exp) {
+    Stack s;
+    initStack(&s);
+
+    for (int i = 0; exp[i] != '\0'; i++) {
+        if (exp[i] == '(' || exp[i] == '{' || exp[i] == '[') {
+            push(&s, exp[i]);
+        } else if (exp[i] == ')' || exp[i] == '}' || exp[i] == ']') {
+            if (isEmpty(&s)) return false;
+            if (!isMatchingPair(pop(&s), exp[i])) return false;
+        }
+    }
+    return isEmpty(&s);
+}
+
+int main() {
+    char expressions[][MAX] = {
+        "a + (b - c) * (d",
+        "m + [a - b * (c + d * {m)]",
+        "a + (b - c)"
+    };
+
+    for (int i = 0; i < 3; i++) {
+        printf("Expression: %s\n", expressions[i]);
+        if (isBalanced(expressions[i])) {
+            printf("Result: Balanced\n\n");
+        } else {
+            printf("Result: Not Balanced\n\n");
+        }
+    }
+
+    return 0;
+}
 ```
-- `items`: An array to store the characters (parentheses).
-- `top`: An integer to track the index of the top element.
 
-## Function Descriptions
-1. `initStack(Stack *s)`: Initializes the top of the stack to -1.
-2. `isEmpty(Stack *s)`: Returns true if the stack is empty.
-3. `isFull(Stack *s)`: Returns true if the stack has reached its maximum capacity.
-4. `push(Stack *s, char c)`: Adds a character to the top of the stack.
-5. `pop(Stack *s)`: Removes and returns the top character from the stack.
-6. `isMatchingPair(char char1, char char2)`: Checks if the opening and closing parentheses match (e.g., '(' and ')').
-7. `isBalanced(char *exp)`: The core logic that traverses the expression and uses the stack to check for balance.
-
-## Main Method Organization
-The `main()` function:
-- Defnies an array of test expressions as specified in the assignment.
-- Iterates through each expression.
-- Calls `isBalanced()` for each.
-- Prints whether the expression is "Balanced" or "Not Balanced".
-
-## Sample Output
-```text
+## Output
+```
 Expression: a + (b - c) * (d
 Result: Not Balanced
 

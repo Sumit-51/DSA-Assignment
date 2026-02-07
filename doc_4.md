@@ -1,40 +1,120 @@
-# Documentation: Question 4 - Doubly Linked List Implementation
+# Question 4: Doubly Linked List
 
-## Data Structure Definition
-The program uses a **Doubly Linked List** where each node contains:
-1.  `data`: Integer value.
-2.  `next`: Pointer to the next node.
-3.  `prev`: Pointer to the previous node.
+## Explanation
+A doubly linked list node has data, a `next` pointer, and a `prev` pointer.
+In this program, I implemented functions to:
+1. `push`: Add to the front.
+2. `insertAfter`: Add after a specific node.
+3. `deleteNode`: Remove a node and fix the `next` and `prev` links of neighbors.
 
+## Source Code
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+
+// Definition of the doubly linked list node
 typedef struct Node {
     int data;
     struct Node* next;
     struct Node* prev;
 } Node;
+
+// Function to create a new node
+Node* createNode(int data) {
+    Node* newNode = (Node*)malloc(sizeof(Node));
+    if (!newNode) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    newNode->prev = NULL;
+    return newNode;
+}
+
+// Function to insert a node at the beginning
+void push(Node** head_ref, int new_data) {
+    Node* new_node = createNode(new_data);
+    new_node->next = (*head_ref);
+    new_node->prev = NULL;
+    if ((*head_ref) != NULL) {
+        (*head_ref)->prev = new_node;
+    }
+    (*head_ref) = new_node;
+}
+
+// Function to insert a node after a given node
+void insertAfter(Node* prev_node, int new_data) {
+    if (prev_node == NULL) {
+        printf("the given previous node cannot be NULL");
+        return;
+    }
+    Node* new_node = createNode(new_data);
+    new_node->next = prev_node->next;
+    prev_node->next = new_node;
+    new_node->prev = prev_node;
+    if (new_node->next != NULL) {
+        new_node->next->prev = new_node;
+    }
+}
+
+// Function to delete a node
+void deleteNode(Node** head_ref, Node* del) {
+    if (*head_ref == NULL || del == NULL) {
+        return;
+    }
+    if (*head_ref == del) {
+        *head_ref = del->next;
+    }
+    if (del->next != NULL) {
+        del->next->prev = del->prev;
+    }
+    if (del->prev != NULL) {
+        del->prev->next = del->next;
+    }
+    free(del);
+}
+
+// Function to print the list
+void printList(Node* node) {
+    Node* last;
+    printf("Traversal in forward direction \n");
+    while (node != NULL) {
+        printf(" %d ", node->data);
+        last = node;
+        node = node->next;
+    }
+    printf("\n");
+}
+
+int main() {
+    Node* head = NULL;
+    
+    // Build the list 10<->20<->30
+    push(&head, 30);
+    push(&head, 20);
+    push(&head, 10);
+    
+    printf("Created DLL is: ");
+    printList(head);
+    
+    // Insert 25 after 20 (head->next is 20)
+    // head is 10, head->next is 20.
+    insertAfter(head->next, 25);
+    printf("Created DLL after insertion of 25 after 20: ");
+    printList(head);
+    
+    // Delete 25 (head->next->next is 25)
+    deleteNode(&head, head->next->next);
+    printf("Created DLL after deletion of 25: ");
+    printList(head);
+    
+    return 0;
+}
 ```
 
-## Function Descriptions
-1.  `createNode(int data)`: Allocates memory and initializes a new node.
-2.  `push(Node** head_ref, int new_data)`: Inserts a node at the beginning of the list. Updates both `next` and `prev` pointers.
-3.  `insertAfter(Node* prev_node, int new_data)`:
-    -   Inserts a new node after a specific given node.
-    -   Adjusts `next` and `prev` pointers of the new node, the previous node, and the node that was originally next.
-4.  `deleteNode(Node** head_ref, Node* del)`:
-    -   Deletes a specific node from the list.
-    -   Handles cases where the node is the head, the last node, or a middle node.
-    -   Updates adjacent pointers to bypass the deleted node and frees memory.
-5.  `printList(Node* node)`: Traverses the list in the forward direction and prints the data.
-
-## Main Method Organization
-The `main()` function:
--   Creates a list `10 <-> 20 <-> 30`.
--   Inserts `25` after `20` using `insertAfter`. List becomes `10 <-> 20 <-> 25 <-> 30`.
--   Deletes `25` using `deleteNode`. List returns to `10 <-> 20 <-> 30`.
--   Prints the list state at each step.
-
-## Sample Output
-```text
+## Output
+```
 Created DLL is:  10  20  30 
 Created DLL after insertion of 25 after 20:  10  20  25  30 
 Created DLL after deletion of 25:  10  20  30 

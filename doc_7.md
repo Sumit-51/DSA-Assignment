@@ -1,29 +1,99 @@
-# Documentation: Question 7 - Dijkstra's Algorithm
+# Question 7: Dijkstra's Algorithm
 
-## Data Structure Definition
-The program uses an **Adjacency Matrix** to represent the weighted graph.
--   `graph[V][V]`: A 2D array where `graph[i][j]` represents the weight of the edge from `i` to `j`. `0` indicates no edge (except for diagonal).
--   `dist[V]`: Array to store the shortest distance from the source to each vertex.
--   `sptSet[V]`: Boolean array to keep track of vertices included in the shortest path tree.
+## Explanation
+Dijkstra's algorithm finds the shortest path from a starting node to all other nodes in a graph.
+I used an Adjacency Matrix to hold the graph weights.
+The program keeps a `dist` array initialized to infinity. It repeatedly picks the closest unvisited node and updates the distances to its neighbors.
 
-## Function Descriptions
-1.  `minDistance(int dist[], bool sptSet[])`:
-    -   Finds the vertex with the minimum distance value among the set of vertices not yet included in the shortest path tree.
-2.  `printSolution(int dist[])`:
-    -   Prints the final shortest distances from the source to all other vertices.
-3.  `dijkstra(int graph[V][V], int src)`:
-    -   Implements Dijkstra's algorithm.
-    -   Initializes distances to infinity.
-    -   Iteratively selects the nearest unvisited vertex and updates the distances of its adjacent vertices (relaxation).
+## Source Code
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+#include <stdbool.h>
 
-## Main Method Organization
-The `main()` function:
--   Defines a weighted graph with 9 vertices using an adjacency matrix.
--   Calls `dijkstra(graph, 0)` to find the shortest paths from source vertex `0`.
--   Prints the results.
+#define V 9 
 
-## Sample Output
-```text
+// A utility function to find the vertex with minimum distance value, from
+// the set of vertices not yet included in shortest path tree
+int minDistance(int dist[], bool sptSet[]) {
+    int min = INT_MAX, min_index;
+
+    for (int v = 0; v < V; v++)
+        if (sptSet[v] == false && dist[v] <= min)
+            min = dist[v], min_index = v;
+
+    return min_index;
+}
+
+// A utility function to print the constructed distance array
+void printSolution(int dist[]) {
+    printf("Vertex \t\t Distance from Source\n");
+    for (int i = 0; i < V; i++)
+        printf("%d \t\t %d\n", i, dist[i]);
+}
+
+// Function that implements Dijkstra's single source shortest path algorithm
+// for a graph represented using adjacency matrix representation
+void dijkstra(int graph[V][V], int src) {
+    int dist[V]; // The output array.  dist[i] will hold the shortest
+    // distance from src to i
+
+    bool sptSet[V]; // sptSet[i] will be true if vertex i is included in shortest
+    // path tree or shortest distance from src to i is finalized
+
+    // Initialize all distances as INFINITE and stpSet[] as false
+    for (int i = 0; i < V; i++)
+        dist[i] = INT_MAX, sptSet[i] = false;
+
+    // Distance of source vertex from itself is always 0
+    dist[src] = 0;
+
+    // Find shortest path for all vertices
+    for (int count = 0; count < V - 1; count++) {
+        // Pick the minimum distance vertex from the set of vertices not
+        // yet processed. u is always equal to src in the first iteration.
+        int u = minDistance(dist, sptSet);
+
+        // Mark the picked vertex as processed
+        sptSet[u] = true;
+
+        // Update dist value of the adjacent vertices of the picked vertex.
+        for (int v = 0; v < V; v++)
+
+            // Update dist[v] only if is not in sptSet, there is an edge from
+            // u to v, and total weight of path from src to v through u is
+            // smaller than current value of dist[v]
+            if (!sptSet[v] && graph[u][v] && dist[u] != INT_MAX
+                && dist[u] + graph[u][v] < dist[v])
+                dist[v] = dist[u] + graph[u][v];
+    }
+
+    // print the constructed distance array
+    printSolution(dist);
+}
+
+int main() {
+    /* Let us create the example graph discussed above */
+    int graph[V][V] = { { 0, 4, 0, 0, 0, 0, 0, 8, 0 },
+                        { 4, 0, 8, 0, 0, 0, 0, 11, 0 },
+                        { 0, 8, 0, 7, 0, 4, 0, 0, 2 },
+                        { 0, 0, 7, 0, 9, 14, 0, 0, 0 },
+                        { 0, 0, 0, 9, 0, 10, 0, 0, 0 },
+                        { 0, 0, 4, 14, 10, 0, 2, 0, 0 },
+                        { 0, 0, 0, 0, 0, 2, 0, 1, 6 },
+                        { 8, 11, 0, 0, 0, 0, 1, 0, 7 },
+                        { 0, 0, 2, 0, 0, 0, 6, 7, 0 } };
+
+    printf("Dijkstra's Algorithm Shortest Path from Source 0:\n");
+    dijkstra(graph, 0);
+
+    return 0;
+}
+```
+
+## Output
+```
 Dijkstra's Algorithm Shortest Path from Source 0:
 Vertex 		 Distance from Source
 0 		 0

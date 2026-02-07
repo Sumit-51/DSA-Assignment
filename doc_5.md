@@ -1,49 +1,152 @@
-# Documentation: Question 5 - Graph BFS & DFS
+# Question 5: Graph BFS and DFS
 
-## Data Structure Definition
-The program implements an **Undirected Graph** using an **Adjacency Matrix**.
-1.  **Graph Structure**:
-    ```c
-    typedef struct {
-        int adjMatrix[MAX_VERTICES][MAX_VERTICES];
-        int numVertices;
-    } Graph;
-    ```
-    -   `adjMatrix`: A 2D array where `adjMatrix[i][j] = 1` indicates an edge between vertex `i` and `j`.
+## Explanation
+I implemented a graph using an Adjacency Matrix (a 2D array). `matrix[i][j] = 1` means there is a connection.
+- **BFS (Breadth-First Search)**: Uses a Queue to visit nodes level by level.
+- **DFS (Depth-First Search)**: Uses recursion to go deep into the graph before backtracking.
 
-2.  **Queue**: A simple array-based queue is used for BFS traversal.
+## Source Code
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
 
-## Function Descriptions
-1.  `initGraph(Graph* g, int vertices)`: Initializes the adjacency matrix with 0s.
-2.  `addEdge(Graph* g, int src, int dest)`: Adds an undirected edge by setting `adjMatrix[src][dest]` and `adjMatrix[dest][src]` to 1.
-3.  `BFS(Graph* g, int startVertex)`:
-    -   Implements Breadth-First Search using a queue.
-    -   Visits neighbors level by level.
-    -   Uses a `visited` array to keep track of visited nodes.
-4.  `DFS(Graph* g, int startVertex)`:
-    -   Implements Depth-First Search using recursion (`DFSUtil`).
-    -   Explores as far as possible along each branch before backtracking.
+#define MAX_VERTICES 20
 
-## Main Method Organization
-The `main()` function:
--   Initializes a graph with 5 vertices.
--   Adds edges to form the graph structure:
-    ```
-      0
-     / \
-    1   2
-    |   |
-    3 --
-    |
-    4
-    ```
-    (Edges: 0-1, 0-2, 1-3, 2-3, 3-4)
--   Prints the adjacency matrix.
--   Performs BFS starting from vertex 0.
--   Performs DFS starting from vertex 0.
+// Queue structure for BFS
+typedef struct {
+    int items[MAX_VERTICES];
+    int front;
+    int rear;
+} Queue;
 
-## Sample Output
-```text
+// Graph structure using Adjacency Matrix
+typedef struct {
+    int adjMatrix[MAX_VERTICES][MAX_VERTICES];
+    int numVertices;
+} Graph;
+
+// Function to initialize the graph
+void initGraph(Graph* g, int vertices) {
+    g->numVertices = vertices;
+    for (int i = 0; i < vertices; i++) {
+        for (int j = 0; j < vertices; j++) {
+            g->adjMatrix[i][j] = 0;
+        }
+    }
+}
+
+// Function to add an edge
+void addEdge(Graph* g, int src, int dest) {
+    g->adjMatrix[src][dest] = 1;
+    g->adjMatrix[dest][src] = 1; // Since it's undirected
+}
+
+// Queue functions
+void initQueue(Queue* q) {
+    q->front = -1;
+    q->rear = -1;
+}
+
+bool isEmpty(Queue* q) {
+    return q->rear == -1;
+}
+
+void enqueue(Queue* q, int value) {
+    if (q->rear == MAX_VERTICES - 1) return;
+    if (q->front == -1) q->front = 0;
+    q->items[++(q->rear)] = value;
+}
+
+int dequeue(Queue* q) {
+    if (isEmpty(q)) return -1;
+    int item = q->items[q->front];
+    if (q->front >= q->rear) {
+        q->front = -1;
+        q->rear = -1;
+    } else {
+        q->front++;
+    }
+    return item;
+}
+
+// BFS Implementation
+void BFS(Graph* g, int startVertex) {
+    bool visited[MAX_VERTICES] = {false};
+    Queue q;
+    initQueue(&q);
+
+    visited[startVertex] = true;
+    enqueue(&q, startVertex);
+
+    printf("BFS Traversal: ");
+
+    while (!isEmpty(&q)) {
+        int currentVertex = dequeue(&q);
+        printf("%d ", currentVertex);
+
+        for (int i = 0; i < g->numVertices; i++) {
+            if (g->adjMatrix[currentVertex][i] == 1 && !visited[i]) {
+                visited[i] = true;
+                enqueue(&q, i);
+            }
+        }
+    }
+    printf("\n");
+}
+
+// DFS Helper Function (Recursive)
+void DFSUtil(Graph* g, int vertex, bool visited[]) {
+    visited[vertex] = true;
+    printf("%d ", vertex);
+
+    for (int i = 0; i < g->numVertices; i++) {
+        if (g->adjMatrix[vertex][i] == 1 && !visited[i]) {
+            DFSUtil(g, i, visited);
+        }
+    }
+}
+
+// DFS Implementation
+void DFS(Graph* g, int startVertex) {
+    bool visited[MAX_VERTICES] = {false};
+    printf("DFS Traversal: ");
+    DFSUtil(g, startVertex, visited);
+    printf("\n");
+}
+
+int main() {
+    Graph g;
+    int numVertices = 5;
+    initGraph(&g, numVertices);
+
+    // Adding edges to create a graph:
+    // 0 -- 1
+    // |    |
+    // 2 -- 3 -- 4
+    addEdge(&g, 0, 1);
+    addEdge(&g, 0, 2);
+    addEdge(&g, 1, 3);
+    addEdge(&g, 2, 3);
+    addEdge(&g, 3, 4);
+
+    printf("Graph Structure (Adjacency Matrix Representation):\n");
+    for(int i=0; i<numVertices; i++) {
+        for(int j=0; j<numVertices; j++) {
+            printf("%d ", g.adjMatrix[i][j]);
+        }
+        printf("\n");
+    }
+
+    BFS(&g, 0); // Start BFS from vertex 0
+    DFS(&g, 0); // Start DFS from vertex 0
+
+    return 0;
+}
+```
+
+## Output
+```
 Graph Structure (Adjacency Matrix Representation):
 0 1 1 0 0 
 1 0 0 1 0 
